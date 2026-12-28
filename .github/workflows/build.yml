@@ -71,7 +71,7 @@ jobs:
             -H "Authorization: Bearer $API_TOKEN" \
             -F "file=@${ZIP_NAME}.zip" \
             -F "version=${VERSION}" \
-            -F "channel=alpha" \
+            -F "channel=release" \
             --form-string "changelog=${CHANGELOG:-Automated build from ${GITHUB_SHA}}" || {
               cat "$response"
               exit 1
