@@ -1,15 +1,21 @@
 name: Build
+
 on:
   push:
     branches:
       - main
+  release:
+    types:
+      - published
+  workflow_dispatch:
 
 permissions:
   contents: write
+  id-token: write
 
 env:
-  ZIP_NAME: theme            # Name for the distribution archive
-  MARKETPLACE_ITEM_ID: 12345        # Replace with your actual marketplace item ID
+  ZIP_NAME: MaterialBounce
+  MARKETPLACE_ITEM_ID: 980
 
 jobs:
   build:
@@ -27,13 +33,16 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build project
         run: npm run build
 
       - name: Create dist archive
-        run: zip -r ${{ env.ZIP_NAME }}.zip dist/
+        run: |
+          zip -qr "$ZIP_NAME.zip" dist/
+          unzip -tq "$ZIP_NAME.zip"
+          ls -lh "$ZIP_NAME.zip"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -41,37 +50,30 @@ jobs:
           name: ${{ env.ZIP_NAME }}
           path: ${{ env.ZIP_NAME }}.zip
 
-      - name: Generate version tag
-        id: version_tag
-        run: |
-          COMMIT_HASH=$(git rev-parse --short HEAD)
-          TAG="build-$COMMIT_HASH-$(date +'%Y%m%d%H%M%S')"
-          echo "version=$TAG" >> $GITHUB_OUTPUT
+      - name: Attach archive to GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "$ZIP_NAME.zip" --clobber
 
-      # Uncomment the sections below to enable GitHub releases and marketplace publishing
-      #
-      # - name: Create and push Git tag
-      #   run: |
-      #     git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      #     git config --local user.name "github-actions[bot]"
-      #     git tag ${{ steps.version_tag.outputs.version }}
-      #     git push origin ${{ steps.version_tag.outputs.version }}
-      #
-      # - name: Upload to GitHub Release
-      #   uses: softprops/action-gh-release@v1
-      #   with:
-      #     files: ${{ env.ZIP_NAME }}.zip
-      #     tag_name: ${{ steps.version_tag.outputs.version }}
-      #     prerelease: true
-      #     name: "Build Release ${{ steps.version_tag.outputs.version }}"
-      #
-      # - name: Upload to LiquidBounce Marketplace
-      #   run: |
-      #     curl -X POST \
-      #       "https://api.liquidbounce.net/api/v3/marketplace/${{ env.MARKETPLACE_ITEM_ID }}/revisions" \
-      #       -H "Authorization: Bearer ${{ secrets.API_TOKEN }}" \
-      #       -F "file=@${{ env.ZIP_NAME }}.zip" \
-      #       -F "version=${{ steps.version_tag.outputs.version }}" \
-      #       -F "changelog=Automated build from commit ${{ github.sha }}" \
-      #       -F "channel=alpha" \
-      #       --fail-with-body
+      - name: Upload to LiquidBounce Marketplace
+        if: github.event_name == 'release'
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          VERSION: ${{ github.event.release.tag_name }}
+          CHANGELOG: ${{ github.event.release.body }}
+        run: |
+          test -n "$API_TOKEN" || { echo "Missing API_TOKEN secret"; exit 1; }
+          response="$RUNNER_TEMP/marketplace.json"
+          curl --fail-with-body --silent --show-error --output "$response" \
+            -X POST "https://api.liquidbounce.net/api/v3/marketplace/${MARKETPLACE_ITEM_ID}/revisions" \
+            -H "Authorization: Bearer $API_TOKEN" \
+            -F "file=@${ZIP_NAME}.zip" \
+            -F "version=${VERSION}" \
+            -F "channel=alpha" \
+            --form-string "changelog=${CHANGELOG:-Automated build from ${GITHUB_SHA}}" || {
+              cat "$response"
+              exit 1
+            }
+          cat "$response"
