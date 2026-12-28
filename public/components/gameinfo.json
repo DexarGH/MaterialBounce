@@ -1,0 +1,44 @@
+{
+  "name": "GameInfo",
+  "description": "Displays player, server, session time, TPS, FPS and online player count.",
+  "enabled": true,
+  "singleton": true,
+  "alignment": {
+    "horizontalAlignment": "CenterTranslated",
+    "horizontalOffset": 0,
+    "verticalAlignment": "Top",
+    "verticalOffset": 15
+  },
+  "values": [
+    {
+      "type": "BOOLEAN",
+      "name": "ShowPlayer",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "ShowServer",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "ShowDuration",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "ShowTps",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "ShowFps",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "ShowOnline",
+      "value": true
+    }
+  ]
+}

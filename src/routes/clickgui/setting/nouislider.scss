@@ -1,0 +1,45 @@
+
+.noUi-target {
+    margin: 14px 0 12px;
+    height: 4px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--clickgui-slider-track-color);
+    box-shadow: unset;
+}
+
+.noUi-connect {
+    background-color: var(--clickgui-slider-fill-color);
+    border-radius: 999px;
+}
+
+.noUi-horizontal .noUi-handle {
+    top: -6px;
+    right: -8px;
+    width: 16px !important;
+    height: 16px !important;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--clickgui-slider-handle-color);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 16%, transparent);
+    cursor: grab;
+    transition: box-shadow 0.15s ease;
+
+    &:hover {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-color) 22%, transparent);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.noUi-txt-dir-rtl.noUi-horizontal .noUi-handle {
+    left: -8px;
+    right: auto;
+}
+
+.noUi-handle::before,
+.noUi-handle::after {
+    display: none;
+}

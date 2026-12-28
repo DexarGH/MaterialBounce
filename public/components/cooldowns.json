@@ -1,0 +1,12 @@
+{
+  "name": "Cooldowns",
+  "description": "Shows cooldowns of vanilla items.",
+  "enabled": true,
+  "singleton": true,
+  "alignment": {
+    "horizontalAlignment": "Left",
+    "horizontalOffset": 15,
+    "verticalAlignment": "Bottom",
+    "verticalOffset": 15
+  }
+}
